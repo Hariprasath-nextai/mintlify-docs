@@ -55,7 +55,7 @@ You sign in with your normal NextEVI login. There's no token to copy: the assist
 The NextEVI page that opens asks two things:
 
 - **Organization** — which of your organizations the assistant works in. One connection covers one organization; connect again to use another.
-- **Access** — **Read only** lets it look at projects, agents, calls, transcripts, leads, insights and knowledge bases. **Read and write** also lets it create and update projects and agents, turn agents on or off, and add knowledge. Read and write needs the Member role or higher.
+- **Access** — **Read only** lets it look at projects, agents, calls, transcripts, leads, insights and knowledge bases. **Read and write** also lets it create and update projects and agents, turn agents on or off, and create knowledge bases and add documents or web pages to them. Read and write needs the Member role or higher.
 
 The assistant acts as you, so it can never see or change more than you can in the app. It can't delete anything; deleting stays in the app.
 
@@ -68,15 +68,17 @@ The assistant acts as you, so it can never see or change more than you can in th
 | `get_agent` | Read | An agent's settings, instructions (prompt) and greeting. |
 | `list_calls` | Read | Calls and chats, newest first; filter by project, agent, status or date. |
 | `get_call` | Read | One call: who it was with, the full transcript and the AI summary. |
-| `list_leads` | Read | Leads your agents captured, best first. |
-| `get_insights` | Read | Totals and the summary of themes across a project's calls. |
+| `list_leads` | Read | People your agents spoke with, with their name, email and phone; pinned leads first. |
+| `get_insights` | Read | A project's top themes, sentiment, AI summary and recommendations. |
 | `list_knowledge_bases` | Read | Knowledge bases your agents answer from. |
 | `create_project` | Read and write | Create a project (needs the Manager role or higher). |
 | `update_project` | Read and write | Rename a project or change its description or objective. |
 | `create_agent` | Read and write | Create an agent from instructions and a greeting. It starts as a draft. |
-| `update_agent` | Read and write | Change an agent's name, instructions, greeting or language. Each prompt change is saved as a new version, and voice agents pick it up automatically. |
+| `update_agent` | Read and write | Change an agent's name, instructions, greeting, languages, transfer number, knowledge bases or memory. Each prompt change is saved as a new version, and voice agents pick changes up automatically. The voice itself is chosen in the app. |
 | `set_agent_status` | Read and write | Turn an agent on or pause it. |
+| `create_knowledge_base` | Read and write | Create an empty knowledge base. |
 | `add_knowledge` | Read and write | Add a text document (prices, FAQs, policies) to a knowledge base. |
+| `add_knowledge_from_url` | Read and write | Add the text of a public web page, such as a pricing or FAQ page. It's a snapshot: it doesn't update when the page changes. |
 
 Assistants usually ask before running a tool that changes something.
 
@@ -87,6 +89,7 @@ Assistants usually ask before running a tool that changes something.
 - "Who are the top 10 leads this week, and what did each one want?"
 - "Rewrite the Sales desk agent's greeting to mention our Diwali offer, then show me the new version."
 - "Add this price list to the Showroom knowledge base: …"
+- "Add https://example.com/faq to a new knowledge base and attach it to the Front desk agent."
 
 ## Disconnect
 
