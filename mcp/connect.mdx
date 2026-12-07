@@ -1,0 +1,106 @@
+---
+title: "Connect Claude, ChatGPT or Cursor"
+description: "Ask an AI assistant about your calls and leads, and let it set up agents for you."
+---
+
+NextEVI has an MCP server, so AI assistants that support connectors can work with your NextEVI account directly. Ask Claude "summarise yesterday's calls for the Sales desk agent", "which leads asked about pricing this week?" or "change the greeting on the front-desk agent", and it uses your NextEVI data to answer or make the change.
+
+**Server URL:** `https://api.nextevi.com/mcp`
+
+You sign in with your normal NextEVI login. There's no token to copy: the assistant connects through OAuth, and you choose what it may do.
+
+<Note>
+  Your organization needs API access turned on. If the connection screen says it isn't, write to [team@nextevi.com](mailto:team@nextevi.com).
+</Note>
+
+## Add the connector
+
+<Tabs>
+  <Tab title="Claude">
+    1. In Claude, open **Settings → Connectors** and click **Add custom connector**.
+    2. Name it **NextEVI** and paste `https://api.nextevi.com/mcp` as the URL. Leave the OAuth fields empty.
+    3. Click **Connect**. Claude opens NextEVI; sign in if asked, then approve (see below).
+
+    On a Team or Enterprise plan, an owner adds the connector once under **Organization settings → Connectors**, and each person then connects their own account.
+  </Tab>
+  <Tab title="ChatGPT">
+    1. In ChatGPT, open **Settings → Apps & Connectors**. Custom connectors need developer mode on (**Advanced settings**).
+    2. Click **Create**, name it **NextEVI**, paste `https://api.nextevi.com/mcp`, and choose **OAuth** as the authentication.
+    3. Click **Create**, then connect and approve in NextEVI.
+  </Tab>
+  <Tab title="Cursor">
+    Add this to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
+
+    ```json
+    {
+      "mcpServers": {
+        "nextevi": { "url": "https://api.nextevi.com/mcp" }
+      }
+    }
+    ```
+
+    Cursor shows NextEVI under **Settings → MCP** with a **Login** button. Click it and approve in NextEVI.
+  </Tab>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add --transport http nextevi https://api.nextevi.com/mcp
+    ```
+
+    Then run `/mcp` inside Claude Code, pick **nextevi** and choose **Authenticate**.
+  </Tab>
+</Tabs>
+
+## Approve the connection
+
+The NextEVI page that opens asks two things:
+
+- **Organization** — which of your organizations the assistant works in. One connection covers one organization; connect again to use another.
+- **Access** — **Read only** lets it look at projects, agents, calls, transcripts, leads, insights and knowledge bases. **Read and write** also lets it create and update projects and agents, turn agents on or off, and add knowledge. Read and write needs the Member role or higher.
+
+The assistant acts as you, so it can never see or change more than you can in the app. It can't delete anything; deleting stays in the app.
+
+## What it can do
+
+| Tool | Access | What it does |
+|---|---|---|
+| `list_projects` | Read | Your projects. |
+| `list_agents` | Read | The agents in a project. |
+| `get_agent` | Read | An agent's settings, instructions (prompt) and greeting. |
+| `list_calls` | Read | Calls and chats, newest first; filter by project, agent, status or date. |
+| `get_call` | Read | One call: who it was with, the full transcript and the AI summary. |
+| `list_leads` | Read | Leads your agents captured, best first. |
+| `get_insights` | Read | Totals and the summary of themes across a project's calls. |
+| `list_knowledge_bases` | Read | Knowledge bases your agents answer from. |
+| `create_project` | Read and write | Create a project (needs the Manager role or higher). |
+| `update_project` | Read and write | Rename a project or change its description or objective. |
+| `create_agent` | Read and write | Create an agent from instructions and a greeting. It starts as a draft. |
+| `update_agent` | Read and write | Change an agent's name, instructions, greeting or language. Each prompt change is saved as a new version, and voice agents pick it up automatically. |
+| `set_agent_status` | Read and write | Turn an agent on or pause it. |
+| `add_knowledge` | Read and write | Add a text document (prices, FAQs, policies) to a knowledge base. |
+
+Assistants usually ask before running a tool that changes something.
+
+## Things to try
+
+- "List my NextEVI projects and the agents in each."
+- "Summarise the calls from the last 7 days for the Front desk agent and tell me the common questions."
+- "Who are the top 10 leads this week, and what did each one want?"
+- "Rewrite the Sales desk agent's greeting to mention our Diwali offer, then show me the new version."
+- "Add this price list to the Showroom knowledge base: …"
+
+## Disconnect
+
+Admins see every connection in their organization under **Settings → Connected apps** in NextEVI, with its access and when it was last used. Click **Disconnect** to cut it off immediately. You can also remove the connector in the assistant itself.
+
+Connections stay signed in for 30 days after they were last used; after that, the assistant asks you to approve again.
+
+## For developers
+
+The server speaks MCP over Streamable HTTP and is stateless, so any MCP client works. Authorization follows the MCP specification:
+
+- Discovery: `GET https://api.nextevi.com/.well-known/oauth-protected-resource/mcp` and `GET https://api.nextevi.com/.well-known/oauth-authorization-server`.
+- OAuth 2.1 authorization code with PKCE (`S256` only). Clients identify with a client ID metadata document (an HTTPS URL) or register through dynamic client registration at `/oauth/register`.
+- Scopes: `nextevi:read` and `nextevi:write`. Pass `resource=https://api.nextevi.com/mcp`.
+- Access tokens last one hour; refresh tokens rotate on every use.
+
+For scripts and servers, use [API tokens](/api/authentication) with the REST API instead.
