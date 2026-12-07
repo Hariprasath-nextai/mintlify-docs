@@ -1,0 +1,34 @@
+---
+title: "Errors"
+description: "Status codes, the error format, and what to do about each."
+---
+
+Errors use the same envelope as successful responses, with `status: "error"`, a human-readable `message` and a machine-readable `error_code`:
+
+```json
+{
+  "status": "error",
+  "status_code": 403,
+  "error_code": "token_scope_insufficient",
+  "message": "This API token is read-only. Create a token with read and write access to change data.",
+  "errors": null,
+  "data": null
+}
+```
+
+For `422` validation errors, `errors` lists the fields that were wrong.
+
+| Status | Meaning | What to do |
+|---|---|---|
+| `400` | The request is malformed. | Fix the request. |
+| `401` | No token, or the token is wrong, revoked or expired. | Check the `Authorization` header; create a new token if needed. |
+| `403` | The token can't do this: read-only (`token_scope_insufficient`), its role is too low, or it's for another organization. | Use a token with the right access and role. |
+| `404` | Not found, or not in your organization. | Check the ID. |
+| `409` | Conflicts with the current state. | Read the message; re-fetch and retry. |
+| `422` | A field is missing or invalid. | See `errors`. |
+| `429` | Too many requests. | Wait a few seconds and retry with backoff. |
+| `5xx` | Something went wrong on our side. | Retry with backoff; contact support if it persists. |
+
+## Limits
+
+Requests are limited per organization (shared between your API tokens and your team using the app). Normal integrations stay well inside the limit; if you see `429`, slow down and retry with exponential backoff.

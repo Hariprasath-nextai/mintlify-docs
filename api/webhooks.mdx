@@ -1,0 +1,145 @@
+---
+title: "Webhooks"
+description: "Get calls, summaries and bookings pushed to your systems as they happen."
+---
+
+A webhook is a URL on your server that NextEVI calls when something happens — a call ends, its summary is ready, or a visit is booked. Use them to put calls into your CRM, alert your team, or start a follow-up, without polling the API.
+
+## Set one up
+
+In the app, go to **Settings → Webhooks** and click **Create webhook**, or use the [webhooks API](/api-reference/introduction) with a read and write token that has the **Admin** role. You choose:
+
+- **URL** — an HTTPS endpoint on your server.
+- **Secret** — a string only you and NextEVI know, used to sign every request (at least 8 characters; use a long random one).
+- **Events** — which events to receive. You can also subscribe to `call.*`, `booking.*` or `*`.
+
+Click **Test** (or `POST /api/v1/webhooks/{id}/test`) to send a signed `webhook.test` event to your URL, whatever the webhook subscribes to.
+
+## Events
+
+| Event | Sent when |
+|---|---|
+| `call.completed` | A call or chat has ended. Includes who it was with, timing, how it ended and the full transcript. |
+| `call.analyzed` | The AI analysis of a call is ready (usually within a minute). Includes the summary and the key details captured. |
+| `booking.created` | An agent booked a visit or appointment. |
+| `booking.rescheduled` | A booking was moved. |
+| `booking.cancelled` | A booking was cancelled. |
+| `booking.updated` | A booking's details changed. |
+
+Each event is sent once per call or booking.
+
+## What we send
+
+A `POST` with a JSON body. Every event has the same envelope; `data` depends on the event.
+
+<CodeGroup>
+```json call.completed
+{
+  "id": "evt_9b1c0f3e5a7d4c2b8e6f1a0d3c5b7e9f",
+  "type": "call.completed",
+  "created_at": "2026-12-08T10:02:12.481Z",
+  "organization_id": "bb091f6f-32f5-430e-b333-e272273cfb8d",
+  "data": {
+    "call_id": "3f2a6c1e-…",
+    "project_id": "4edb87c9-…",
+    "agent_id": "b17bd5ea-…",
+    "agent_name": "Front desk",
+    "channel": "voice",
+    "status": "completed",
+    "started_at": "2026-12-08T10:00:04Z",
+    "ended_at": "2026-12-08T10:02:11Z",
+    "duration_seconds": 127,
+    "end_reason": "voice_call_ended",
+    "caller": { "name": "Riya Sharma", "email": null, "phone": "+919800000000" },
+    "transcript": [
+      { "role": "agent", "text": "Hello, thanks for calling. How can I help?" },
+      { "role": "caller", "text": "What's the starting price of the Harrier?" }
+    ]
+  }
+}
+```
+
+```json call.analyzed
+{
+  "id": "evt_2d4f6a8c0e1b3d5f7a9c1e3b5d7f9a1c",
+  "type": "call.analyzed",
+  "created_at": "2026-12-08T10:02:41.112Z",
+  "organization_id": "bb091f6f-32f5-430e-b333-e272273cfb8d",
+  "data": {
+    "call_id": "3f2a6c1e-…",
+    "agent_id": "b17bd5ea-…",
+    "summary": "Riya asked about the Harrier's starting price and wants a test drive this weekend.",
+    "caller_name": "Riya Sharma",
+    "key_details": [
+      { "label": "Model", "value": "Harrier" },
+      { "label": "Preferred time", "value": "Saturday morning" }
+    ]
+  }
+}
+```
+
+```json booking.created
+{
+  "id": "evt_7c9e1a3b5d7f9b1d3f5a7c9e1b3d5f7a",
+  "type": "booking.created",
+  "created_at": "2026-12-08T10:01:30.000Z",
+  "organization_id": "bb091f6f-32f5-430e-b333-e272273cfb8d",
+  "data": {
+    "event_type": "booking.created",
+    "booking_id": "6a1d…",
+    "booking_ref": "BK-7Q2M",
+    "organization_id": "bb091f6f-…",
+    "project_id": "4edb87c9-…",
+    "session_id": "3f2a6c1e-…",
+    "participant_id": "91c0…",
+    "start_at": "2026-12-13T05:30:00Z",
+    "end_at": "2026-12-13T06:00:00Z",
+    "timezone": "Asia/Kolkata",
+    "status": "confirmed",
+    "created_via": "voice"
+  }
+}
+```
+</CodeGroup>
+
+Headers on every request:
+
+| Header | Value |
+|---|---|
+| `X-NextEVI-Event` | The event type, e.g. `call.completed`. |
+| `X-NextEVI-Delivery` | A unique ID for this delivery attempt. |
+| `X-NextEVI-Signature` | `sha256=` followed by the HMAC-SHA256 of the raw body, keyed with your secret. |
+
+Any custom headers you added to the webhook are sent too.
+
+## Verify the signature
+
+Always check the signature before trusting a request: compute the HMAC-SHA256 of the **raw request body** (the exact bytes, before parsing the JSON) with your webhook secret and compare it with `X-NextEVI-Signature` in constant time.
+
+<CodeGroup>
+```python Python
+import hashlib
+import hmac
+
+def is_from_nextevi(raw_body: bytes, signature_header: str, secret: str) -> bool:
+    expected = "sha256=" + hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature_header or "")
+```
+
+```javascript Node.js
+import crypto from "node:crypto";
+
+export function isFromNextEVI(rawBody, signatureHeader, secret) {
+  const expected = "sha256=" + crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signatureHeader || "");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+```
+</CodeGroup>
+
+## Responding and retries
+
+- Reply with any `2xx` status within 30 seconds. Do slow work (CRM updates, emails) after responding.
+- If your endpoint is down or returns an error, NextEVI retries up to 5 times with increasing waits (about 1 second, 5 seconds, 30 seconds, 2 minutes, 5 minutes). After that the webhook is marked **failed**; fix your endpoint and set it back to active in **Settings → Webhooks**.
+- Rarely, the same event may arrive twice. Use the envelope's `id` to ignore duplicates.

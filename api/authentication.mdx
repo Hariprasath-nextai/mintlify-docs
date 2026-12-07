@@ -1,0 +1,52 @@
+---
+title: "Authentication"
+description: "Create an API token, choose its access, and send it with every request."
+---
+
+Every request is authenticated with an **API token** that belongs to one organization.
+
+## Before you start
+
+API access is turned on per organization. If **Settings → API tokens** says API access isn't enabled, write to [support@nextevi.com](mailto:support@nextevi.com).
+
+## Create a token
+
+<Steps>
+  <Step title="Open API tokens">
+    In the [NextEVI app](https://app.nextevi.com/settings/api-tokens), go to **Settings → API tokens** and click **Create token**.
+  </Step>
+  <Step title="Choose its access">
+    - **Read only** — read calls, transcripts, analyses, leads, insights, knowledge bases and webhooks. It can't change anything. This is the default.
+    - **Read and write** — also upload and delete knowledge-base documents and create, change or delete webhooks.
+
+    Also choose a **role** — what the token can see and manage, like a team member's role — and an **expiry date**. Managing webhooks needs the **Admin** role; reading calls and leads works with **Member**.
+  </Step>
+  <Step title="Copy it">
+    The token (it starts with `nevi_p_`) is shown **once**. Store it in your secrets manager; NextEVI only keeps a fingerprint of it.
+  </Step>
+</Steps>
+
+## Send it with every request
+
+Put the token in the `Authorization` header:
+
+```bash
+curl https://api.nextevi.com/api/v1/projects/ \
+  -H "Authorization: Bearer nevi_p_your_token"
+```
+
+A token only ever works for the organization it was created in, so you don't need to say which organization you mean.
+
+## What a token can't do
+
+- A **read-only** token gets `403` with `error_code: "token_scope_insufficient"` on any request that would change data.
+- **No token can manage API tokens.** Creating, listing and revoking tokens is done by a signed-in person in the app.
+- A token can't reach another organization, even if the person who created it belongs to several.
+
+## Revoke a token
+
+In **Settings → API tokens**, click **Revoke** next to the token. It stops working immediately. Revoke any token you think has leaked and create a new one.
+
+<Warning>
+Treat tokens like passwords: never put them in browser code, mobile apps or public repositories. Call the API from your server.
+</Warning>
