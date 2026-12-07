@@ -26,6 +26,12 @@
         ]
       },
       {
+        "group": "AI assistants (MCP)",
+        "pages": [
+          "mcp/connect"
+        ]
+      },
+      {
         "group": "API reference",
         "pages": [
           "api-reference/introduction"
