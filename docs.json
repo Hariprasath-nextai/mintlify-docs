@@ -9,79 +9,106 @@
   },
   "favicon": "/favicon.svg",
   "navigation": {
-    "groups": [
+    "tabs": [
       {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
+        "tab": "NextEVI API",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "index",
+              "api/quickstart",
+              "api/authentication",
+              "api/errors"
+            ]
+          },
+          {
+            "group": "Webhooks",
+            "pages": [
+              "api/webhooks"
+            ]
+          },
+          {
+            "group": "API reference",
+            "pages": [
+              "api-reference/introduction"
+            ],
+            "openapi": "api-reference/openapi.json"
+          }
         ]
       },
       {
-        "group": "Speech-to-Speech",
-        "pages": [
-          "speech-to-speech/overview",
-          "speech-to-speech/authentication",
+        "tab": "Speech-to-Speech SDK (retired)",
+        "groups": [
           {
-            "group": "React SDK",
+            "group": "Getting Started",
             "pages": [
-              "speech-to-speech/react-sdk/installation",
-              "speech-to-speech/react-sdk/hooks"
+              "speech-to-speech/introduction",
+              "quickstart"
             ]
           },
           {
-            "group": "WebSocket API",
+            "group": "Speech-to-Speech",
             "pages": [
-              "speech-to-speech/websocket-api/connection",
-              "speech-to-speech/websocket-api/protocol",
-              "speech-to-speech/websocket-api/examples"
+              "speech-to-speech/overview",
+              "speech-to-speech/authentication",
+              {
+                "group": "React SDK",
+                "pages": [
+                  "speech-to-speech/react-sdk/installation",
+                  "speech-to-speech/react-sdk/hooks"
+                ]
+              },
+              {
+                "group": "WebSocket API",
+                "pages": [
+                  "speech-to-speech/websocket-api/connection",
+                  "speech-to-speech/websocket-api/protocol",
+                  "speech-to-speech/websocket-api/examples"
+                ]
+              },
+              {
+                "group": "LiveKit Integration",
+                "pages": [
+                  "speech-to-speech/livekit-integration/installation",
+                  "speech-to-speech/livekit-integration/quickstart"
+                ]
+              },
+              {
+                "group": "Features",
+                "pages": [
+                  "speech-to-speech/features/emotions",
+                  "speech-to-speech/features/turn-detection"
+                ]
+              },
+              "speech-to-speech/examples"
             ]
           },
           {
-            "group": "LiveKit Integration",
+            "group": "SDK API reference",
             "pages": [
-              "speech-to-speech/livekit-integration/installation",
-              "speech-to-speech/livekit-integration/quickstart"
+              "api-reference/websocket",
+              "api-reference/errors"
             ]
-          },
-          {
-            "group": "Features",
-            "pages": [
-              "speech-to-speech/features/emotions",
-              "speech-to-speech/features/turn-detection"
-            ]
-          },
-          "speech-to-speech/examples"
-        ]
-      },
-      {
-        "group": "API Reference",
-        "pages": [
-          "api-reference/websocket",
-          "api-reference/errors"
+          }
         ]
       }
     ]
   },
   "global": {
-      "anchors": [
-        {
-          "anchor": "API Playground",
-          "href": "https://app.nextevi.com/dashboard/evi-playground",
-          "icon": "play"
-        },
-        {
-          "anchor": "GitHub",
-          "href": "https://github.com/nextevi",
-          "icon": "github"
-        },
-        {
-          "anchor": "Support",
-          "href": "mailto:support@nextevi.com",
-          "icon": "envelope"
-        }
-      ]
-    },
+    "anchors": [
+      {
+        "anchor": "Open NextEVI",
+        "href": "https://app.nextevi.com",
+        "icon": "arrow-up-right-from-square"
+      },
+      {
+        "anchor": "Support",
+        "href": "mailto:support@nextevi.com",
+        "icon": "envelope"
+      }
+    ]
+  },
   "logo": {
     "light": "/logo/nextevi-logo.png",
     "dark": "/logo/nextevi-logo.png"
@@ -89,33 +116,33 @@
   "navbar": {
     "links": [
       {
-        "label": "API Status",
-        "href": "https://status.nextevi.com"
+        "label": "Support",
+        "href": "mailto:support@nextevi.com"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Get API Key",
-      "href": "https://dashboard.nextevi.com"
+      "label": "Get an API token",
+      "href": "https://app.nextevi.com/settings/api-tokens"
     }
   },
   "contextual": {
     "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
   },
   "footer": {
     "socials": {
       "x": "https://x.com/nextevi",
-      "github": "https://github.com/nextevi",
       "linkedin": "https://linkedin.com/company/nextevi"
     }
-  }
+  },
+  "description": "NextEVI API: read calls, transcripts, leads and insights, manage knowledge bases and receive webhooks."
 }
