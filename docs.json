@@ -3,95 +3,34 @@
   "theme": "mint",
   "name": "NextEVI Documentation",
   "colors": {
-    "primary": "#d76309",
-    "light": "#ea8b39",
-    "dark": "#b8520a"
+    "primary": "#0393A8",
+    "light": "#3CC6DA",
+    "dark": "#027D8F"
   },
   "favicon": "/favicon.svg",
   "navigation": {
-    "tabs": [
+    "groups": [
       {
-        "tab": "NextEVI API",
-        "groups": [
-          {
-            "group": "Get started",
-            "pages": [
-              "index",
-              "api/quickstart",
-              "api/authentication",
-              "api/errors"
-            ]
-          },
-          {
-            "group": "Webhooks",
-            "pages": [
-              "api/webhooks"
-            ]
-          },
-          {
-            "group": "API reference",
-            "pages": [
-              "api-reference/introduction"
-            ],
-            "openapi": "api-reference/openapi.json"
-          }
+        "group": "Get started",
+        "pages": [
+          "index",
+          "api/quickstart",
+          "api/authentication",
+          "api/errors"
         ]
       },
       {
-        "tab": "Speech-to-Speech SDK (retired)",
-        "groups": [
-          {
-            "group": "Getting Started",
-            "pages": [
-              "speech-to-speech/introduction",
-              "quickstart"
-            ]
-          },
-          {
-            "group": "Speech-to-Speech",
-            "pages": [
-              "speech-to-speech/overview",
-              "speech-to-speech/authentication",
-              {
-                "group": "React SDK",
-                "pages": [
-                  "speech-to-speech/react-sdk/installation",
-                  "speech-to-speech/react-sdk/hooks"
-                ]
-              },
-              {
-                "group": "WebSocket API",
-                "pages": [
-                  "speech-to-speech/websocket-api/connection",
-                  "speech-to-speech/websocket-api/protocol",
-                  "speech-to-speech/websocket-api/examples"
-                ]
-              },
-              {
-                "group": "LiveKit Integration",
-                "pages": [
-                  "speech-to-speech/livekit-integration/installation",
-                  "speech-to-speech/livekit-integration/quickstart"
-                ]
-              },
-              {
-                "group": "Features",
-                "pages": [
-                  "speech-to-speech/features/emotions",
-                  "speech-to-speech/features/turn-detection"
-                ]
-              },
-              "speech-to-speech/examples"
-            ]
-          },
-          {
-            "group": "SDK API reference",
-            "pages": [
-              "api-reference/websocket",
-              "api-reference/errors"
-            ]
-          }
+        "group": "Webhooks",
+        "pages": [
+          "api/webhooks"
         ]
+      },
+      {
+        "group": "API reference",
+        "pages": [
+          "api-reference/introduction"
+        ],
+        "openapi": "api-reference/openapi.json"
       }
     ]
   },
@@ -104,20 +43,21 @@
       },
       {
         "anchor": "Support",
-        "href": "mailto:support@nextevi.com",
+        "href": "mailto:team@nextevi.com",
         "icon": "envelope"
       }
     ]
   },
   "logo": {
-    "light": "/logo/nextevi-logo.png",
-    "dark": "/logo/nextevi-logo.png"
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
+    "href": "https://docs.nextevi.com"
   },
   "navbar": {
     "links": [
       {
         "label": "Support",
-        "href": "mailto:support@nextevi.com"
+        "href": "mailto:team@nextevi.com"
       }
     ],
     "primary": {
