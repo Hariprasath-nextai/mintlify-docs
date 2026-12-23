@@ -3225,7 +3225,7 @@
           "Numbers"
         ],
         "summary": "Connect a number to an agent",
-        "description": "Needs the `channels:manage` permission.",
+        "description": "Needs the `channels:manage` permission.\n\nA number stays with the organization that last used it. If that was another organization, you get a 409: contact support to move it.",
         "operationId": "create_channel_routing_api_v1_channel_routing__post",
         "security": [
           {
@@ -3564,7 +3564,7 @@
           "Calls"
         ],
         "summary": "Create a conversation",
-        "description": "Needs the `conversations:write` permission.\n\nCreates a conversation your customer can join through its link. It doesn't place a phone call.",
+        "description": "Needs the `conversations:write` permission.\n\nCreates a conversation your customer can join through its link. It doesn't place a phone call. A conversation can last up to 2 hours.",
         "operationId": "create_session_api_v1_sessions__post",
         "security": [
           {
@@ -5010,23 +5010,6 @@
               "type": "string",
               "format": "uuid",
               "title": "Session Id"
-            }
-          },
-          {
-            "name": "project_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Project Id"
             }
           }
         ],
@@ -15231,7 +15214,9 @@
           "max_duration_seconds": {
             "type": "integer",
             "title": "Max Duration Seconds",
-            "default": 600
+            "default": 600,
+            "minimum": 60,
+            "maximum": 7200
           }
         },
         "type": "object",
