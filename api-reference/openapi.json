@@ -3,7 +3,7 @@
   "info": {
     "title": "NextEVI API",
     "version": "1.0",
-    "description": "Read your calls, transcripts, leads and insights, manage knowledge-base documents, and receive webhooks. Authenticate with an API token from Settings \u2192 API tokens."
+    "description": "Read your calls, transcripts, leads and insights, manage knowledge-base documents, and receive webhooks. Authenticate with an API key from Settings \u2192 API keys."
   },
   "servers": [
     {
@@ -12,6 +12,9 @@
     }
   ],
   "tags": [
+    {
+      "name": "API key"
+    },
     {
       "name": "Projects"
     },
@@ -35,6 +38,92 @@
     }
   ],
   "paths": {
+    "/api/v1/token": {
+      "get": {
+        "tags": [
+          "API key"
+        ],
+        "summary": "Check your key",
+        "description": "Works with any valid key. Shows the key's own name, organization, permissions, limits and expiry.",
+        "responses": {
+          "200": {
+            "description": "The key making this request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "organization": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "allowed_ips": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Null: usable from any address."
+                        },
+                        "rate_limit_per_minute": {
+                          "type": "integer"
+                        },
+                        "expires_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "is_legacy": {
+                          "type": "boolean",
+                          "description": "Made before permissions existed; replace it."
+                        },
+                        "replace_by": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/": {
       "get": {
         "tags": [
@@ -74,7 +163,8 @@
             "apiToken": []
           }
         ],
-        "parameters": []
+        "parameters": [],
+        "description": "Needs the `agents:read` permission."
       }
     },
     "/api/v1/projects/{project_id}": {
@@ -134,7 +224,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `agents:read` permission."
       }
     },
     "/api/v1/projects/{project_id}/configurations": {
@@ -197,7 +288,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `agents:read` permission."
       }
     },
     "/api/v1/configurations/{config_id}": {
@@ -257,7 +349,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `agents:read` permission."
       }
     },
     "/api/v1/sessions/": {
@@ -476,7 +569,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `conversations:read` permission."
       }
     },
     "/api/v1/projects/{project_id}/sessions": {
@@ -573,7 +667,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `conversations:read` permission."
       }
     },
     "/api/v1/sessions/{session_id}": {
@@ -633,7 +728,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `conversations:read` permission."
       }
     },
     "/api/v1/sessions/{session_id}/events": {
@@ -642,7 +738,7 @@
           "Calls"
         ],
         "summary": "Get a call's transcript",
-        "description": "Return conversation events with sequence > since.\n\nFor in_progress sessions, proxies to AI Engine MongoDB.\nFor completed sessions, serves from channel_metadata.transcript stored\nin PostgreSQL \u2014 avoids unnecessary AI Engine calls post-completion.",
+        "description": "Needs the `conversations:read` permission.\n\nReturn conversation events with sequence > since.\n\nFor in_progress sessions, proxies to AI Engine MongoDB.\nFor completed sessions, serves from channel_metadata.transcript stored\nin PostgreSQL \u2014 avoids unnecessary AI Engine calls post-completion.",
         "operationId": "get_session_events_api_v1_sessions__session_id__events_get",
         "security": [
           {
@@ -737,7 +833,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `conversations:read` permission."
       }
     },
     "/api/v1/leads": {
@@ -841,7 +938,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `leads:read` permission."
       }
     },
     "/api/v1/projects/{project_id}/insights/aggregates": {
@@ -887,7 +985,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `insights:read` permission."
       }
     },
     "/api/v1/projects/{project_id}/insights/rollups": {
@@ -933,7 +1032,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `insights:read` permission."
       }
     },
     "/api/v1/projects/{project_id}/insights/synthesis": {
@@ -979,7 +1079,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `insights:read` permission."
       }
     },
     "/api/v1/knowledge-bases": {
@@ -1021,7 +1122,8 @@
             "apiToken": []
           }
         ],
-        "parameters": []
+        "parameters": [],
+        "description": "Needs the `knowledge:read` permission."
       }
     },
     "/api/v1/knowledge-bases/{kb_id}": {
@@ -1081,7 +1183,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `knowledge:read` permission."
       }
     },
     "/api/v1/knowledge-bases/{kb_id}/documents": {
@@ -1144,7 +1247,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `knowledge:read` permission."
       }
     },
     "/api/v1/knowledge-bases/{kb_id}/documents/{doc_id}": {
@@ -1214,7 +1318,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `knowledge:read` permission."
       },
       "delete": {
         "tags": [
@@ -1268,7 +1373,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `knowledge:write` permission."
       }
     },
     "/api/v1/knowledge-bases/{kb_id}/documents/upload-init": {
@@ -1277,7 +1383,7 @@
           "Knowledge bases"
         ],
         "summary": "Start a document upload",
-        "description": "Step 1: Create doc row + return presigned PUT URL for direct S3 upload.",
+        "description": "Needs the `knowledge:write` permission.\n\nStep 1: Create doc row + return presigned PUT URL for direct S3 upload.",
         "operationId": "upload_init_api_v1_knowledge_bases__kb_id__documents_upload_init_post",
         "security": [
           {
@@ -1348,7 +1454,7 @@
           "Knowledge bases"
         ],
         "summary": "Finish a document upload",
-        "description": "Step 2: Confirm upload done, transition to PROCESSING, publish ingest event.",
+        "description": "Needs the `knowledge:write` permission.\n\nStep 2: Confirm upload done, transition to PROCESSING, publish ingest event.",
         "operationId": "upload_complete_api_v1_knowledge_bases__kb_id__documents__document_id__upload_complete_post",
         "security": [
           {
@@ -1452,7 +1558,8 @@
             "apiToken": []
           }
         ],
-        "parameters": []
+        "parameters": [],
+        "description": "Needs the `webhooks:manage` permission."
       },
       "post": {
         "tags": [
@@ -1509,7 +1616,8 @@
             "apiToken": []
           }
         ],
-        "parameters": []
+        "parameters": [],
+        "description": "Needs the `webhooks:manage` permission."
       }
     },
     "/api/v1/webhooks/{webhook_id}": {
@@ -1569,7 +1677,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `webhooks:manage` permission."
       },
       "put": {
         "tags": [
@@ -1637,7 +1746,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `webhooks:manage` permission."
       },
       "delete": {
         "tags": [
@@ -1681,7 +1791,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `webhooks:manage` permission."
       }
     },
     "/api/v1/webhooks/{webhook_id}/test": {
@@ -1727,7 +1838,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Needs the `webhooks:manage` permission."
       }
     }
   },
@@ -4284,7 +4396,7 @@
       "apiToken": {
         "type": "http",
         "scheme": "bearer",
-        "description": "An API token (nevi_p_\u2026) from Settings \u2192 API tokens."
+        "description": "An API key (nevi_p_\u2026) from Settings \u2192 API keys."
       }
     }
   },

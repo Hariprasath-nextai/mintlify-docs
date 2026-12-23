@@ -1,52 +1,96 @@
 ---
 title: "Authentication"
-description: "Create an API token, choose its access, and send it with every request."
+description: "Create an API key, choose its permissions, and send it with every request."
 ---
 
-Every request is authenticated with an **API token** that belongs to one organization.
+Every request is authenticated with an **API key** that belongs to one organization.
 
 ## Before you start
 
-API access is turned on per organization. If **Settings → API tokens** says API access isn't enabled, write to [team@nextevi.com](mailto:team@nextevi.com).
+API access is turned on per organization. If **Settings → API keys** says API access isn't enabled, write to [team@nextevi.com](mailto:team@nextevi.com).
 
-## Create a token
+## Create a key
+
+You need to be an **Admin** or **Owner** of the organization.
 
 <Steps>
-  <Step title="Open API tokens">
-    In the [NextEVI app](https://app.nextevi.com/settings/api-tokens), go to **Settings → API tokens** and click **Create token**.
+  <Step title="Open API keys">
+    In the [NextEVI app](https://app.nextevi.com/settings/api-tokens), go to **Settings → API keys** and create a key.
   </Step>
-  <Step title="Choose its access">
-    - **Read only** — read calls, transcripts, analyses, leads, insights, knowledge bases and webhooks. It can't change anything. This is the default.
-    - **Read and write** — also upload and delete knowledge-base documents and create, change or delete webhooks.
-
-    Also choose a **role** — what the token can see and manage, like a team member's role — and an **expiry date**. Managing webhooks needs the **Admin** role; reading calls and leads works with **Member**.
+  <Step title="Choose its permissions">
+    Start from **CRM sync** or **Reporting**, or choose **Custom** and tick each [permission](#permissions) yourself. Give a key only what its software needs, and make a separate key for each system.
+  </Step>
+  <Step title="Set its limits">
+    Choose an **expiry date**. If you like, also set which **IP addresses** may use the key and how many **requests a minute** it can make.
   </Step>
   <Step title="Copy it">
-    The token (it starts with `nevi_p_`) is shown **once**. Store it in your secrets manager; NextEVI only keeps a fingerprint of it.
+    The key (it starts with `nevi_p_`) is shown **once**. Store it in your secrets manager; NextEVI only keeps a fingerprint of it.
   </Step>
 </Steps>
 
 ## Send it with every request
 
-Put the token in the `Authorization` header:
+Put the key in the `Authorization` header:
 
 ```bash
-curl https://api.nextevi.com/api/v1/projects/ \
-  -H "Authorization: Bearer nevi_p_your_token"
+curl https://api.nextevi.com/api/v1/token \
+  -H "Authorization: Bearer nevi_p_your_key"
 ```
 
-A token only ever works for the organization it was created in, so you don't need to say which organization you mean.
+This call works with any valid key and shows the key's own name, organization, permissions, limits and expiry, so it's a good first test.
 
-## What a token can't do
+A key only ever works for the organization it was created in, so you don't need to say which organization you mean.
 
-- A **read-only** token gets `403` with `error_code: "token_scope_insufficient"` on any request that would change data.
-- **No token can manage API tokens.** Creating, listing and revoking tokens is done by a signed-in person in the app.
-- A token can't reach another organization, even if the person who created it belongs to several.
+## Permissions
 
-## Revoke a token
+| Permission | In the app | What it allows | Also needs |
+| --- | --- | --- | --- |
+| `channels:read` | View connected numbers | See which numbers are connected and which agent answers each one. | - |
+| `channels:manage` | Manage connected numbers | Connect or disconnect numbers and choose which agent answers them. | - |
+| `webhooks:manage` | Manage webhooks | Send events to your systems; each kind of event also needs the permission to view that data. | - |
+| `contacts:read` | View contacts | See contacts, their details and consent history, and contact lists. | - |
+| `contacts:write` | Change contacts | Add and update contacts and lists, and record consent or do-not-contact requests. | `contacts:read` |
+| `conversations:read` | Read conversations | Read calls and chats in full, with their transcripts, summaries and analysis. **High risk.** | - |
+| `conversations:write` | Manage conversations | Start, retry, assign and cancel conversations, and add notes for your team. **High risk.** | `conversations:read` |
+| `recordings:read` | Listen to recordings | Download the audio recordings of calls. **High risk.** | - |
+| `leads:read` | View leads and bookings | See leads with their contact details, and the bookings your agents made. If you haven't set your lead rules, this shows the name, email and phone number from every conversation. | - |
+| `leads:write` | Pin leads | Mark conversations as leads, or remove that mark. | - |
+| `agents:read` | View agents | See your projects, agents, their instructions, tools and links. Also shows the email addresses of staff who get call notifications. | - |
+| `agents:write` | Change agents | Create, change, pause and delete projects and agents, including what they say and do. Agents act on what they are told: a key with this can make them use the tools, calendar and WhatsApp messages they have, and choose the number calls are transferred to. **High risk.** | `conversations:read`, `agents:read` |
+| `knowledge:read` | View knowledge | Read and search the documents your agents answer from. | - |
+| `knowledge:write` | Change knowledge | Add and delete the documents your agents answer from. Changes what your live agents say to callers and customers. | - |
+| `campaigns:read` | View campaigns | See campaigns, the people in them and their results. | - |
+| `campaigns:write` | Prepare campaigns | Create campaigns, and change or delete those that haven't been launched. | - |
+| `campaigns:launch` | Launch campaigns | Launch, pause, resume, cancel and retry campaigns, which contacts people and costs money. **High risk.** | - |
+| `insights:read` | View insights | See trends, themes and scores across your conversations. The written summaries can repeat something a customer said. | - |
+| `usage:read` | View usage | See call minutes, chats and costs, for each day, agent and call. | - |
 
-In **Settings → API tokens**, click **Revoke** next to the token. It stops working immediately. Revoke any token you think has leaked and create a new one.
+Each endpoint in the [API reference](/api-reference/introduction) says which permission it needs. Without it, the request gets `403` with `error_code: "token_scope_insufficient"`, and `errors.required_scope` names what's missing.
+
+A key's permissions can't be changed. To change them, create a new key, move your software to it, then revoke the old one. You can edit a key's name, IP addresses and rate limit at any time.
+
+## Limit a key to your servers
+
+Tick **Allowed IP addresses** and add the public addresses your servers call from: up to 20 addresses or ranges such as `203.0.113.0/24` (/16 or narrower). A leaked key is then useless anywhere else.
+
+Calls from other addresses get `403` with `error_code: "ip_not_allowed"`, and the message names the address the call came from. If it's one of yours, add it to the key; the change applies on the next request.
+
+## What a key can't do
+
+- **No key can manage API keys**, team members, billing or organization settings. A signed-in person does that in the app.
+- A key can't reach another organization, even if the person who created it belongs to several.
+- A key stops working if the person who created it leaves the organization.
+
+## Revoke a key
+
+In **Settings → API keys**, click **Revoke** next to the key. It stops working immediately, and so do the webhooks it created, unless you choose to keep them. Revoke any key you think has leaked and create a new one.
+
+## Older keys
+
+Keys created with **Read only** or **Read and write** access show a **Replace by** date in the app. Create a new key with the permissions you need and switch to it before that date. After it, the old key gets `403` with `error_code: "token_scopes_outdated"`.
+
+A **Read only** key can no longer list webhooks: that now needs `webhooks:manage`.
 
 <Warning>
-Treat tokens like passwords: never put them in browser code, mobile apps or public repositories. Call the API from your server.
+Treat keys like passwords: never put them in browser code, mobile apps or public repositories. Call the API from your server.
 </Warning>

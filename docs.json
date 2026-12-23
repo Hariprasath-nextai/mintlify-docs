@@ -68,7 +68,7 @@
     ],
     "primary": {
       "type": "button",
-      "label": "Get an API token",
+      "label": "Get an API key",
       "href": "https://app.nextevi.com/settings/api-tokens"
     }
   },

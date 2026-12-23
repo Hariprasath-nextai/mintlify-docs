@@ -3,10 +3,10 @@ title: "Quickstart"
 description: "List your calls and read a call's transcript and summary."
 ---
 
-You need an API token — see [Authentication](/api/authentication). The examples use `curl`; any HTTP client works.
+You need an API key with these permissions: `agents:read` and `conversations:read`, plus `knowledge:write` for step 5 — see [Authentication](/api/authentication). The examples use `curl`; any HTTP client works.
 
 ```bash
-export NEXTEVI_TOKEN="nevi_p_your_token"
+export NEXTEVI_API_KEY="nevi_p_your_key"
 ```
 
 ## 1. List your projects and agents
@@ -15,17 +15,17 @@ Agents (the AI that answers your calls and chat) are grouped into projects.
 
 ```bash
 curl https://api.nextevi.com/api/v1/projects/ \
-  -H "Authorization: Bearer $NEXTEVI_TOKEN"
+  -H "Authorization: Bearer $NEXTEVI_API_KEY"
 
 curl https://api.nextevi.com/api/v1/projects/PROJECT_ID/configurations \
-  -H "Authorization: Bearer $NEXTEVI_TOKEN"
+  -H "Authorization: Bearer $NEXTEVI_API_KEY"
 ```
 
 ## 2. List recent calls
 
 ```bash
 curl "https://api.nextevi.com/api/v1/sessions/?status=completed&page=1&page_size=20" \
-  -H "Authorization: Bearer $NEXTEVI_TOKEN"
+  -H "Authorization: Bearer $NEXTEVI_API_KEY"
 ```
 
 Every response has the same envelope; the result is in `data`:
@@ -60,7 +60,7 @@ Filter with `project_id`, `configuration_id` (an agent), `status`, `channel` (`v
 
 ```bash
 curl https://api.nextevi.com/api/v1/sessions/CALL_ID/events \
-  -H "Authorization: Bearer $NEXTEVI_TOKEN"
+  -H "Authorization: Bearer $NEXTEVI_API_KEY"
 ```
 
 Each event is one turn of the conversation, in order, with its `role` and `content`.
@@ -69,19 +69,19 @@ Each event is one turn of the conversation, in order, with its `role` and `conte
 
 ```bash
 curl https://api.nextevi.com/api/v1/sessions/CALL_ID/analysis \
-  -H "Authorization: Bearer $NEXTEVI_TOKEN"
+  -H "Authorization: Bearer $NEXTEVI_API_KEY"
 ```
 
 The analysis includes the call summary and the details the agent captured. It is ready shortly after the call ends — or let NextEVI tell you with the [`call.analyzed` webhook](/api/webhooks) instead of polling.
 
 ## 5. Add a document to an agent's knowledge base
 
-Uploading is three steps: ask for an upload URL, upload the file to it, then confirm. This needs a **read and write** token.
+Uploading is three steps: ask for an upload URL, upload the file to it, then confirm. This needs the `knowledge:write` permission.
 
 ```bash
 # 1. Start the upload
 curl -X POST https://api.nextevi.com/api/v1/knowledge-bases/KB_ID/documents/upload-init \
-  -H "Authorization: Bearer $NEXTEVI_TOKEN" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $NEXTEVI_API_KEY" -H "Content-Type: application/json" \
   -d '{"name": "Price list", "file_type": "pdf", "original_filename": "prices.pdf"}'
 # → data.document_id and data.presigned_put_url (valid for 15 minutes)
 
@@ -90,7 +90,7 @@ curl -X PUT "PRESIGNED_PUT_URL" --upload-file prices.pdf
 
 # 3. Confirm, and the document is processed
 curl -X POST https://api.nextevi.com/api/v1/knowledge-bases/KB_ID/documents/DOCUMENT_ID/upload-complete \
-  -H "Authorization: Bearer $NEXTEVI_TOKEN"
+  -H "Authorization: Bearer $NEXTEVI_API_KEY"
 ```
 
 Supported types: `pdf`, `docx`, `txt`, `csv`, `xlsx`, `json`, `html`. The document's `status` becomes `ready` once your agents can use it.

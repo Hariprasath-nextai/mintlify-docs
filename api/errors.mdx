@@ -10,8 +10,8 @@ Errors use the same envelope as successful responses, with `status: "error"`, a 
   "status": "error",
   "status_code": 403,
   "error_code": "token_scope_insufficient",
-  "message": "This API token is read-only. Create a token with read and write access to change data.",
-  "errors": null,
+  "message": "This key needs `contacts:read`.",
+  "errors": { "required_scope": "contacts:read" },
   "data": null
 }
 ```
@@ -21,14 +21,32 @@ For `422` validation errors, `errors` lists the fields that were wrong.
 | Status | Meaning | What to do |
 |---|---|---|
 | `400` | The request is malformed. | Fix the request. |
-| `401` | No token, or the token is wrong, revoked or expired. | Check the `Authorization` header; create a new token if needed. |
-| `403` | The token can't do this: read-only (`token_scope_insufficient`), its role is too low, or it's for another organization. | Use a token with the right access and role. |
+| `401` | No key, or the key is wrong, revoked or expired. | Check the `Authorization` header; create a new key if needed. |
+| `403` | The key can't do this. | See [Refused requests](#refused-requests). |
 | `404` | Not found, or not in your organization. | Check the ID. |
 | `409` | Conflicts with the current state. | Read the message; re-fetch and retry. |
 | `422` | A field is missing or invalid. | See `errors`. |
-| `429` | Too many requests. | Wait a few seconds and retry with backoff. |
+| `429` | Too many requests (`rate_limit_exceeded`). | Wait the number of seconds in `Retry-After`, then retry. |
 | `5xx` | Something went wrong on our side. | Retry with backoff; contact support if it persists. |
 
-## Limits
+## Refused requests
 
-Requests are limited per organization (shared between your API tokens and your team using the app). Normal integrations stay well inside the limit; if you see `429`, slow down and retry with exponential backoff.
+| `error_code` | Meaning | What to do |
+| --- | --- | --- |
+| `token_scope_insufficient` | The key lacks a permission. `errors.required_scope` names it. | Create a key with that [permission](/api/authentication#permissions). |
+| `token_not_allowed` | No API key can do this. | Do it in the app. |
+| `ip_not_allowed` | The call came from an address that isn't on the key's list. The message names the address. | Add the address to the key if it's yours. If it isn't, revoke the key. |
+| `token_scopes_outdated` | The key was made before permissions existed and has passed its replacement date. | Create a new key. |
+
+## Rate limits
+
+Each key can make **120 requests in any 60 seconds**, unless you set its own limit, from 10 to 600. All keys of an organization together share a limit of 1,000.
+
+Every response to a key tells you where you stand:
+
+| Header | Value |
+| --- | --- |
+| `X-RateLimit-Limit` | The limit that applies. |
+| `X-RateLimit-Remaining` | Requests left. |
+| `X-RateLimit-Reset` | Seconds until you can make more. |
+| `Retry-After` | On a `429` only: how many seconds to wait. |

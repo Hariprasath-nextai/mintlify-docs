@@ -7,11 +7,11 @@ A webhook is a URL on your server that NextEVI calls when something happens — 
 
 ## Set one up
 
-In the app, go to **Settings → Webhooks** and click **Create webhook**, or use the [webhooks API](/api-reference/introduction) with a read and write token that has the **Admin** role. You choose:
+In the app, go to **Settings → Webhooks** and click **Create webhook**, or use the [webhooks API](/api-reference/introduction) with a key that has the `webhooks:manage` permission. You choose:
 
 - **URL** — an HTTPS endpoint on your server.
 - **Secret** — a string only you and NextEVI know, used to sign every request (at least 8 characters; use a long random one).
-- **Events** — which events to receive. You can also subscribe to `call.*`, `booking.*` or `*`.
+- **Events** — which events to receive. You can also subscribe to `call.*`, `booking.*` or, in the app, `*`.
 
 Click **Test** (or `POST /api/v1/webhooks/{id}/test`) to send a signed `webhook.test` event to your URL, whatever the webhook subscribes to.
 
@@ -27,6 +27,13 @@ Click **Test** (or `POST /api/v1/webhooks/{id}/test`) to send a signed `webhook.
 | `booking.updated` | A booking's details changed. |
 
 Each event is sent once per call or booking.
+
+### Webhooks made with an API key
+
+- The key must be allowed to read what the events contain: `call.*` events need `conversations:read`, and `booking.*` events need `leads:read`.
+- A key only sees and changes the webhooks it made.
+- The webhook stops when the key expires or is revoked. When you revoke a key in the app, you can choose to keep its webhooks.
+- To change a webhook's URL, send its custom headers again if it has any.
 
 ## What we send
 
