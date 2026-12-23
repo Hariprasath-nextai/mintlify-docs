@@ -71,7 +71,7 @@ A key's permissions can't be changed. To change them, create a new key, move you
 
 ## Limit a key to your servers
 
-Tick **Allowed IP addresses** and add the public addresses your servers call from: up to 20 addresses or ranges such as `203.0.113.0/24` (/16 or narrower). A leaked key is then useless anywhere else.
+Tick **Only allow certain IP addresses** and add the public addresses your servers call from: up to 20 addresses or ranges such as `203.0.113.0/24` (/16 or narrower). A leaked key is then useless anywhere else.
 
 Calls from other addresses get `403` with `error_code: "ip_not_allowed"`, and the message names the address the call came from. If it's one of yours, add it to the key; the change applies on the next request.
 
@@ -88,8 +88,6 @@ In **Settings → API keys**, click **Revoke** next to the key. It stops working
 ## Older keys
 
 Keys created with **Read only** or **Read and write** access show a **Replace by** date in the app. Create a new key with the permissions you need and switch to it before that date. After it, the old key gets `403` with `error_code: "token_scopes_outdated"`.
-
-A **Read only** key can no longer list webhooks: that now needs `webhooks:manage`.
 
 <Warning>
 Treat keys like passwords: never put them in browser code, mobile apps or public repositories. Call the API from your server.

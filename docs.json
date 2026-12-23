@@ -90,5 +90,5 @@
       "linkedin": "https://linkedin.com/company/nextevi"
     }
   },
-  "description": "NextEVI API: read calls, transcripts, leads and insights, manage knowledge bases and receive webhooks."
+  "description": "NextEVI API: read calls, transcripts, leads and insights, manage contacts, campaigns, agents and knowledge, and receive webhooks."
 }
